@@ -1,0 +1,31 @@
+[Unit]
+Description=MemPalace MCP Server - Local-first AI memory system
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%u
+Group=%u
+WorkingDirectory=%h
+Environment="PATH=%h/path/to/mempalace/venv/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=%h/path/to/mempalace/venv/bin/mempalace-mcp --palace=%h/.mempalace/palace
+Restart=on-failure
+RestartSec=5s
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mempalace-mcp
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=%h/.mempalace
+
+# Resource limits
+MemoryLimit=1G
+CPUQuota=50%
+
+[Install]
+WantedBy=default.target

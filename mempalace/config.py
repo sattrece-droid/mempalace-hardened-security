@@ -168,8 +168,16 @@ class MempalaceConfig:
         """Path to the memory palace data directory."""
         env_val = os.environ.get("MEMPALACE_PALACE_PATH") or os.environ.get("MEMPAL_PALACE_PATH")
         if env_val:
-            return env_val
+            return self._validate_palace_path(env_val)
         return self._file_config.get("palace_path", DEFAULT_PALACE_PATH)
+
+    def _validate_palace_path(self, path: str) -> str:
+        """Validate that palace path is absolute and safe."""
+        expanded = os.path.expanduser(path)
+        resolved = os.path.abspath(expanded)
+        if ".." in os.path.normpath(resolved):
+            raise ValueError(f"Palace path contains suspicious path traversal: {path}")
+        return resolved
 
     @property
     def collection_name(self):

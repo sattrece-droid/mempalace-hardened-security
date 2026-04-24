@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  mempalace-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mempalace-mcp
+    restart: unless-stopped
+
+    volumes:
+      # Persist palace data
+      - mempalace-data:/root/.mempalace
+
+    environment:
+      # Optional: override palace path
+      # MEMPALACE_PALACE_PATH: /data/palace
+
+      # Entity detection languages
+      MEMPALACE_ENTITY_LANGUAGES: en
+
+      # Logging
+      LOG_LEVEL: INFO
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+    read_only_root_filesystem: true
+    tmpfs:
+      - /tmp
+      - /run
+
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "10"
+
+volumes:
+  mempalace-data:
+    driver: local

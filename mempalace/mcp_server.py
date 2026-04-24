@@ -92,7 +92,10 @@ def _parse_args():
 _args = _parse_args()
 
 if _args.palace:
-    os.environ["MEMPALACE_PALACE_PATH"] = os.path.abspath(_args.palace)
+    palace_path = os.path.abspath(os.path.expanduser(_args.palace))
+    if ".." in os.path.normpath(palace_path):
+        raise ValueError(f"Invalid palace path (contains path traversal): {_args.palace}")
+    os.environ["MEMPALACE_PALACE_PATH"] = palace_path
 
 _config = MempalaceConfig()
 # Only override KG path when --palace is explicitly provided; otherwise use
@@ -438,6 +441,8 @@ def tool_search(
     try:
         wing = _sanitize_optional_name(wing, "wing")
         room = _sanitize_optional_name(room, "room")
+        if context is not None:
+            context = str(context).strip()[:1000]
     except ValueError as e:
         return {"error": str(e)}
     # Backwards compat: accept old name
